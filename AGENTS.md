@@ -16,7 +16,7 @@ Native macOS app (Swift, SwiftUI) that renames and organizes files by reading th
 - Native frameworks only (SwiftUI, AppKit, Vision, NaturalLanguage, FoundationModels). Don't add third-party dependencies.
 - Respect the macOS sandbox: use security-scoped URLs for user-selected paths. Never work around it with chmod or symlinks.
 - Never put API keys or secrets in source, especially `LLMService.swift`.
-- The app icon lives in `Media Organizer/Assets.xcassets/AppIcon.appiconset/`. Don't change icon assets unless the task asks.
+- The app icon is Icon Composer SVG layers in `Media Organizer/AppIcon.icon/` (`icon.json`). The Dock photo images are in `Assets.xcassets/DockPhoto-*`. Don't change icon assets unless the task asks.
 
 ## Careful areas
 - Detection and naming logic in `EmbeddedAIEngine.swift` and `FileProcessor.swift`: keep behavior stable. If you change it, explain the before and after in the PR, with example inputs and outputs.

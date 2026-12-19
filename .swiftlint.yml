@@ -1,0 +1,37 @@
+# Media Organizer — SwiftLint config
+# Conservative: warns rather than errors, ignores legacy + worktree code.
+
+included:
+  - Media Organizer
+
+excluded:
+  - Legacy_System
+  - .worktrees
+  - build
+  - DerivedData
+  - Scripts
+
+disabled_rules:
+  - trailing_whitespace        # noisy on multi-line gradients/colors
+  - line_length                # ContentView has long descriptive Canvas lines on purpose
+  - file_length                # ContentView is a single-screen UI hub by design
+  - function_body_length       # icon-engine draw function is intentionally long
+  - type_body_length
+  - cyclomatic_complexity      # detection heuristics get complex; that's the job
+  - identifier_name            # allow short names like `s`, `p` in drawing loops
+  - type_name                  # @main struct is "Media_OrganizerApp" (Xcode-generated, can't rename safely)
+  - multiple_closures_with_trailing_closure
+  - todo                       # we want TODO markers visible without lint noise
+
+opt_in_rules:
+  - empty_count
+  - first_where
+  - sorted_first_last
+  - redundant_nil_coalescing
+  - closure_spacing
+  - operator_usage_whitespace
+
+analyzer_rules:
+  - unused_import              # only meaningful under `swiftlint analyze`
+
+reporter: "xcode"

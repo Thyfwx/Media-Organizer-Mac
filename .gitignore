@@ -49,3 +49,16 @@ playground.xcworkspace
 .DS_Store
 
 # End of Swift .gitignore
+
+# Local only: build output, release DMGs, test files, tool and agent folders
+.worktrees/
+Releases/*.dmg
+TestSamples/
+build_output.log
+buildServer.json
+*.bak
+*.bak-*
+.claude/
+.remember/
+.superpowers/
+memory-bank/
