@@ -11,7 +11,7 @@ You drop files in (or press Choose Files), the app proposes a new name for each 
 - PDFs: the text of the first ten pages.
 - Text files (`txt`, `md`, `csv`, `json`): the start of the file.
 - Images (`png`, `jpg`, `jpeg`, `heic`, `tiff`, `gif`): text found in the picture, what the picture shows, and camera and capture date from its EXIF data.
-- Audio and video (`mp4`, `mov`, `m4v`, `m4a`, `mp3`, `wav`): duration and the tags already in the file. For `mp4`, `m4a` and `mov` files it can write artist, title and album back into the file.
+- Audio and video (`mp4`, `mov`, `m4v`, `m4a`, `mp3`, `wav`): duration and the tags already in the file. For video, three frames are checked on your Mac for text and what they show; only those labels and words go to the engine, never a frame. For `mp4`, `m4a` and `mov` files it can write artist, title and album back into the file.
 
 ## What's new in 1.2.0
 
@@ -49,13 +49,13 @@ Settings has four engine choices.
 | Engine | Where your data goes |
 | --- | --- |
 | Apple Intelligence | Runs on your Mac, no setup. On a Mac without it, the app falls back to keyword naming. |
-| Ollama | A model you run on your own Mac (`localhost:11434` by default). |
-| LM Studio | A model you run in LM Studio (`localhost:1234` by default). |
+| Ollama | A model you run on your own Mac (`localhost:11434` by default). If you point it at a server elsewhere, a short excerpt of each file goes over your network to that server. |
+| LM Studio | A model you run in LM Studio (`localhost:1234` by default). The same applies if you point it at another machine. |
 | Cloud | Your own API key with OpenAI, Anthropic, Google Gemini, Groq, OpenRouter, Mistral, xAI, DeepSeek, Together AI, Fireworks AI, Cerebras, Cohere, or any OpenAI compatible address. A short excerpt of each file goes to that provider. |
 
 ## Privacy
 
-No analytics, no tracking, no account. Apart from the engine you pick, the app only goes online when you press Check for Updates.
+No analytics, no tracking, no account. Apart from the engine you pick, the app only goes online when you press Check for Updates. Report a Problem opens a GitHub page in your browser, and nothing is posted unless you submit it.
 
 ## Install
 
@@ -88,7 +88,7 @@ There's no `Package.swift`, so `swift build` won't work. The repo has no automat
 ## Limits
 
 - Only the file types listed above are read for content. Anything else gets no content to work from.
-- With the Cloud engine, a short excerpt of each file leaves your Mac. Use Apple Intelligence, Ollama or LM Studio if that matters.
+- With the Cloud engine, a short excerpt of each file leaves your Mac. Use Apple Intelligence, or Ollama or LM Studio on your own Mac, if that matters.
 - The app isn't notarized yet, so the first open needs Open Anyway as described above.
 
 ## License

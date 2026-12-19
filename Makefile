@@ -3,11 +3,9 @@
 #
 # DerivedData strategy: we DO NOT pass `-derivedDataPath`. That makes xcodebuild
 # use Xcode's default location (~/Library/Developer/Xcode/DerivedData/...),
-# which is the SAME directory Xcode itself uses for this project. So:
-#   • You build in Xcode → I can read your errors via `make errors`.
-#   • I build via `make build` → Xcode sees my artifacts.
-#   • Neither of us trashes the other's intermediates.
-# Default is also outside ~/Documents/, so the iCloud SQLite I/O bug is moot.
+# which is the same directory Xcode itself uses for this project. So a build
+# in Xcode and `make build` share intermediates, and `make errors` can read
+# the latest log from either.
 
 SCHEME   := Media Organizer
 PROJECT  := Media Organizer.xcodeproj
