@@ -16,7 +16,7 @@ SHARED_DD = $$(xcodebuild -project "$(PROJECT)" -scheme "$(SCHEME)" -showBuildSe
 
 APP_PATH = $$(xcodebuild -project "$(PROJECT)" -scheme "$(SCHEME)" -configuration $(CONFIG) -showBuildSettings 2>/dev/null | awk -F' = ' '/^[[:space:]]*BUILT_PRODUCTS_DIR =/ {print $$2; exit}')/Media Organizer.app
 
-.PHONY: help build run clean icons refresh-icon-cache logs lint format unused bs errors errors-html where all-checks
+.PHONY: help build run clean refresh-icon-cache logs lint format unused bs errors errors-html where all-checks
 
 help:
 	@echo "Build & run"
@@ -31,7 +31,6 @@ help:
 	@echo "  logs               - tail Console for the app at runtime"
 	@echo ""
 	@echo "Icon work"
-	@echo "  icons              - regenerate all AppIcon PNGs into Assets.xcassets"
 	@echo "  refresh-icon-cache - kill Dock/Finder so icon changes show"
 	@echo ""
 	@echo "Code quality"
@@ -82,8 +81,6 @@ errors-html:
 	xclogparser parse --file "$$LATEST" --reporter html --output /tmp/xc_report 2>&1; \
 	open /tmp/xc_report/index.html 2>/dev/null || open /tmp/xc_report
 
-icons:
-	@swift "Scripts/generate_icons.swift"
 
 refresh-icon-cache:
 	@osascript "Scripts/Force_Refresh_Icon_Cache.applescript"
