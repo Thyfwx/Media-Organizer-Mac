@@ -1,0 +1,131 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.99,0.90,0.95,1.00000",
+      "srgb:0.88,0.93,1.00,1.00000"
+    ],
+    "orientation": {
+      "start": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "stop": {
+        "x": 1.0,
+        "y": 1.0
+      }
+    }
+  },
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "srgb:0.99,0.90,0.95,1.00000",
+          "srgb:0.88,0.93,1.00,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "stop": {
+            "x": 1.0,
+            "y": 1.0
+          }
+        }
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "automatic-gradient": "srgb:0.11,0.11,0.13,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "photo_card.png",
+          "name": "Day Photo Card",
+          "opacity-specializations": [
+            {
+              "appearance": "dark",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "image-name": "photo_card_night.png",
+          "name": "Night Photo Card"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.55
+      },
+      "specular": true,
+      "lighting": "individual"
+    },
+    {
+      "layers": [
+        {
+          "image-name": "pink_card.svg",
+          "name": "Pink Glass Card",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.45
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.35
+      },
+      "lighting": "individual"
+    },
+    {
+      "layers": [
+        {
+          "image-name": "blue_card.svg",
+          "name": "Blue Glass Card",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.45
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.35
+      },
+      "lighting": "individual"
+    },
+    {
+      "layers": [
+        {
+          "image-name": "dots.svg",
+          "name": "Scattered Dots"
+        }
+      ],
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
+      "lighting": "individual"
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}

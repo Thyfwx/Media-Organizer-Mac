@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <title>scattered-dots</title>
+  <g>
+    <circle cx="884" cy="132" r="22" fill="#C9B3FF"/>
+    <circle cx="136" cy="124" r="16" fill="#8FF0D2"/>
+    <circle cx="96" cy="560" r="14" fill="#FF9CC0"/>
+    <circle cx="924" cy="724" r="20" fill="#8FF0D2"/>
+    <circle cx="196" cy="914" r="13" fill="#C9B3FF"/>
+    <circle cx="830" cy="926" r="11" fill="#FF9CC0"/>
+  </g>
+</svg>
