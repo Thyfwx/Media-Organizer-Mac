@@ -941,7 +941,8 @@ struct ContentView: View {
             var successCount = 0
             var failCount = 0
             var tagWarningCount = 0
-            var firstError: String? = nil
+            var firstError: String?
+            var firstTagWarning: String?
             var batch: [ProcessedFileRecord] = []
             appliedCount = 0
 
@@ -960,7 +961,7 @@ struct ContentView: View {
                     successCount += 1
                     if let warning = result.tagWarning {
                         tagWarningCount += 1
-                        if firstError == nil { firstError = warning }
+                        if firstTagWarning == nil { firstTagWarning = warning }
                     }
                     let record = ProcessedFileRecord(
                         dateProcessed: Date(),
@@ -995,7 +996,7 @@ struct ContentView: View {
             if failCount > 0 {
                 lastError = "\(failCount) file\(failCount == 1 ? "" : "s") couldn't be renamed. \(firstError ?? "")"
             } else if tagWarningCount > 0 {
-                lastError = "\(tagWarningCount) file\(tagWarningCount == 1 ? "" : "s") renamed, but Finder tags couldn't be applied. \(firstError ?? "")"
+                lastError = "\(tagWarningCount) file\(tagWarningCount == 1 ? "" : "s") renamed, but Finder tags couldn't be applied. \(firstTagWarning ?? "")"
             }
 
             if enableSounds { CompletionAlert.playSound() }
@@ -1112,6 +1113,13 @@ struct ContentView: View {
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
+    /// The only audio and video tags used for naming. Everything else stays out, above all the
+    /// location tag phones save in a video, which must never reach an engine or a name.
+    private nonisolated static let namingTags: Set<AVMetadataKey> = [
+        .commonKeyTitle, .commonKeyArtist, .commonKeyAlbumName, .commonKeyCreator, .commonKeyAuthor,
+        .commonKeySubject, .commonKeyDescription, .commonKeyType, .commonKeyCreationDate, .commonKeyModel
+    ]
+
     /// On-device text and scene classification for one image, shared by photos and video frames.
     /// Only text and classification run: the face, animal and barcode requests crashed libdispatch
     /// on some image types (esp. GIFs), so re-enable them one at a time if they are ever needed.
@@ -1161,7 +1169,7 @@ struct ContentView: View {
                     if seconds.isFinite, seconds >= 0, seconds < Double(Int.max) { mediaInfo += "- Duration: \(Int(seconds)) seconds\n" }
                 }
                 let formats = try? await asset.load(.availableMetadataFormats)
-                for format in formats ?? [] { if let metadata = try? await asset.loadMetadata(for: format) { for item in metadata { if let key = item.commonKey?.rawValue, let val = try? await item.load(.stringValue) { mediaInfo += "- \(key): \(val)\n" } } } }
+                for format in formats ?? [] { if let metadata = try? await asset.loadMetadata(for: format) { for item in metadata { if let common = item.commonKey, Self.namingTags.contains(common), case let key = common.rawValue, let val = try? await item.load(.stringValue) { mediaInfo += "- \(key): \(val)\n" } } } }
 
                 // Videos: look at three frames on this Mac, so the name can say what the video shows.
                 // Only the labels and text Vision finds are used; no frame ever leaves the Mac.

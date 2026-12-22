@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 Alpha
+
+- **Privacy fix:** videos can carry the place they were recorded, and earlier versions included that tag in the details given to the engine. With Apple Intelligence it stayed on your Mac. With a cloud provider, or an Ollama or LM Studio server on another machine, it was sent there. The app now uses only a short list of tags, such as title, artist, date and camera model, and skips the saved location. The same goes for audio files.
+- **Safer tag writing:** when the app writes tags into a song or video, it now saves the undo copy first. If that copy can't be saved, the file is left as it was and you're told why.
+- **Safer renaming:** writing tags never replaces a file that shows up with the same name partway through, a locked song or video is left alone, and an Undo that fails keeps the saved original so you can try again.
+
 ## 1.2.0 Alpha (2026-12-19)
 
 New engines, a clearer Settings screen, and videos that are actually looked at. Released as v1.2.0-alpha.

@@ -37,7 +37,7 @@ fi
 mkdir -p "$WORK/stage/.background"
 ditto "$APP" "$WORK/stage/Media Organizer.app"
 ln -s /Applications "$WORK/stage/Applications"
-sips -z 400 600 "$ROOT/Scripts/dmg_background.png" --out "$WORK/bg1x.png" >/dev/null
+sips -z 900 1200 "$ROOT/Scripts/dmg_background.png" --out "$WORK/bg1x.png" >/dev/null
 tiffutil -cathidpicheck "$WORK/bg1x.png" "$ROOT/Scripts/dmg_background.png" -out "$WORK/stage/.background/background.tiff" 2>/dev/null
 
 hdiutil create -volname "$VOLNAME" -srcfolder "$WORK/stage" -format UDRW -fs HFS+ "$WORK/rw.dmg" -quiet
@@ -53,7 +53,7 @@ tell application "Finder"
     set current view of container window to icon view
     set toolbar visible of container window to false
     set statusbar visible of container window to false
-    set the bounds of container window to {200, 120, 800, 520}
+    set the bounds of container window to {200, 120, 800, 580}
     set opts to the icon view options of container window
     set arrangement of opts to not arranged
     set icon size of opts to 128
@@ -61,12 +61,13 @@ tell application "Finder"
     set background picture of opts to bg
     set position of item "Media Organizer.app" of container window to {150, 200}
     set position of item "Applications" of container window to {450, 200}
-    -- Only seen by people who show hidden files: park the helpers below the window.
+    -- Only seen by people who show hidden files: park the helpers off to the right.
+    -- Below the window, Finder would open scrolled down to them.
     try
-      set position of item ".background" of container window to {200, 640}
+      set position of item ".background" of container window to {900, 200}
     end try
     try
-      set position of item ".VolumeIcon.icns" of container window to {400, 640}
+      set position of item ".VolumeIcon.icns" of container window to {1080, 200}
     end try
     delay 2
     update without registering applications

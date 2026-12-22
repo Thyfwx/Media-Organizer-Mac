@@ -25,6 +25,15 @@ struct UndoError: LocalizedError {
     var errorDescription: String? { message }
 }
 
+struct BackupError: LocalizedError {
+    let reason: String
+    var errorDescription: String? { "The undo copy couldn't be saved, so this file was left as it was. \(reason)" }
+}
+
+struct SourceChangedError: LocalizedError {
+    var errorDescription: String? { "This file was changed by another app while its tags were being written, so it was left as it is." }
+}
+
 actor FileProcessor {
 
     static let shared = FileProcessor()
@@ -44,7 +53,9 @@ actor FileProcessor {
         // Re-export a media file only when there are music tags to write; anything else is a plain rename,
         // so a video keeps its recording date, title and every other tag untouched.
         let hasTagsToWrite = metadata.artist != nil || metadata.title != nil || metadata.album != nil
-        let isMedia = ["mp4", "m4a", "mov"].contains(ext.lowercased()) && hasTagsToWrite
+        // A symbolic link is only renamed: writing tags would need a copy of the file it points to.
+        let isLink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) ?? false
+        let isMedia = ["mp4", "m4a", "mov"].contains(ext.lowercased()) && hasTagsToWrite && !isLink
 
         let safeName = Self.safeFileName(metadata.proposedName, fallback: url.deletingPathExtension().lastPathComponent)
         let safeCategory = Self.folderName(forCategory: metadata.category)
@@ -57,6 +68,9 @@ actor FileProcessor {
         // Respect the user's setting to create subfolders or not
         let finalDirectory: URL
         var createdFolder: URL?
+        // A rename that fails takes the folder it made with it, as long as that folder is empty.
+        var renamed = false
+        defer { if !renamed, let folder = createdFolder { Self.removeIfEmpty(folder) } }
         if createFolders {
             finalDirectory = baseDirectory.appendingPathComponent(safeCategory)
             if !FileManager.default.fileExists(atPath: finalDirectory.path) {
@@ -104,6 +118,8 @@ actor FileProcessor {
             }
         }
         
+        renamed = true
+
         // NEW FEATURE: Apply Native macOS Finder Tags!
         var tagWarning: String?
         // A media export writes a fresh file, so its old tags must be restored even when new tags are off.
@@ -161,7 +177,6 @@ actor FileProcessor {
                 return
             }
             // Changed since the rename: keep those changes and only put the name back.
-            try? fm.removeItem(at: backup)
         }
 
         if current.standardizedFileURL.path != original.standardizedFileURL.path {
@@ -181,6 +196,8 @@ actor FileProcessor {
         } else {
             try? (original as NSURL).setResourceValue(record.originalTags, forKey: .tagNamesKey)
         }
+        // Only now that the name is back, so a failed Undo never loses the saved original.
+        if let backup = record.originalBackup { Self.discard(backup) }
     }
 
     /// Where untouched originals of retagged songs wait until the batch can no longer be undone.
@@ -195,8 +212,19 @@ actor FileProcessor {
         let keepPaths = Set(keep.map(\.standardizedFileURL.path))
         guard let items = try? fm.contentsOfDirectory(at: undoStore, includingPropertiesForKeys: nil) else { return }
         for item in items where !keepPaths.contains(item.standardizedFileURL.path) {
-            try? fm.removeItem(at: item)
+            discard(item)
         }
+    }
+
+    /// Deletes one saved original. A copy keeps the lock and the access rules of its file, and either can
+    /// block deleting it, so clear both first. Never follows a link, so only the copy itself is changed.
+    private static func discard(_ backup: URL) {
+        lchflags(backup.path, 0)
+        if let noRules = acl_init(0) {
+            acl_set_link_np(backup.path, ACL_TYPE_EXTENDED, noRules)
+            acl_free(UnsafeMutableRawPointer(noRules))
+        }
+        try? FileManager.default.removeItem(at: backup)
     }
 
     /// Removes a folder only when nothing but Finder's .DS_Store is left in it.
@@ -266,15 +294,21 @@ actor FileProcessor {
         default: outputFileType = .mp4
         }
         
-        // Keep the untouched original for Undo. When the name doesn't change, the export replaces the
-        // original in place, so copy it first; otherwise it is moved aside after the export.
+        // Keep an untouched copy of the original for Undo before anything changes. If it can't be saved
+        // (a full disk, for example), stop here so the original is never replaced without a way back.
         let fm = FileManager.default
-        var backup: URL? = Self.undoStore.appendingPathComponent(UUID().uuidString).appendingPathExtension(sourceURL.pathExtension)
-        try? fm.createDirectory(at: Self.undoStore, withIntermediateDirectories: true)
+        let backup = Self.undoStore.appendingPathComponent(UUID().uuidString).appendingPathExtension(sourceURL.pathExtension)
         let inPlace = Self.isSameFile(sourceURL, destinationURL)
-        if inPlace, let target = backup, (try? fm.copyItem(at: sourceURL, to: target)) == nil {
-            backup = nil
+        let sourceBefore = Self.signature(of: sourceURL)
+        do {
+            try fm.createDirectory(at: Self.undoStore, withIntermediateDirectories: true)
+            try fm.copyItem(at: sourceURL, to: backup)
+        } catch {
+            Self.discard(backup)
+            throw BackupError(reason: error.localizedDescription)
         }
+        var finished = false
+        defer { if !finished { Self.discard(backup) } }
 
         // Modern macOS 15.0+ Async Export API
         guard let exportSession = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetPassthrough) else {
@@ -286,25 +320,33 @@ actor FileProcessor {
         
         try await exportSession.export(to: tempURL, as: outputFileType)
         
-        if FileManager.default.fileExists(atPath: destinationURL.path) {
+        // Another app may have saved a newer version during the export. Never replace or delete that one.
+        guard let sourceBefore, Self.signature(of: sourceURL) == sourceBefore else { throw SourceChangedError() }
+
+        if inPlace {
             // Atomic swap: the original stays intact if the replacement fails.
-            _ = try FileManager.default.replaceItemAt(destinationURL, withItemAt: tempURL)
+            _ = try fm.replaceItemAt(destinationURL, withItemAt: tempURL)
         } else {
-            try FileManager.default.moveItem(at: tempURL, to: destinationURL)
+            // Fails rather than overwrite a file that took this name during the export.
+            try fm.moveItem(at: tempURL, to: destinationURL)
+            let placed = Self.signature(of: destinationURL)
+            do {
+                try fm.removeItem(at: sourceURL)
+            } catch where fm.fileExists(atPath: sourceURL.path) {
+                // The original can't be moved out of the way: take the new copy back out.
+                if placed != nil, Self.signature(of: destinationURL) == placed { try? fm.removeItem(at: destinationURL) }
+                throw error
+            } catch {
+                // The original is already gone, so the new file and the undo copy are all that's left. Keep both.
+            }
         }
+        finished = true
 
         // The export is a new file: give it back the original's created and modified dates.
         if let created = originalDates?[.creationDate], let modified = originalDates?[.modificationDate] {
             try? FileManager.default.setAttributes([.creationDate: created, .modificationDate: modified], ofItemAtPath: destinationURL.path)
         }
 
-        if !inPlace {
-            if let target = backup, (try? fm.moveItem(at: sourceURL, to: target)) != nil {
-                return target
-            }
-            try? fm.removeItem(at: sourceURL)
-            return nil
-        }
         return backup
     }
 

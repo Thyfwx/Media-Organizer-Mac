@@ -266,7 +266,7 @@ enum EngineSettings {
 
 /// One source for the version shown in the About panel and Settings: the project's MARKETING_VERSION.
 enum AppInfo {
-    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.2.0"
+    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.2.1"
     static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
     static let repository = URL(string: "https://github.com/Thyfwx/Media-Organizer-Mac")!
 
