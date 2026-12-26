@@ -6,7 +6,7 @@
 
 Gives messy files clear names by reading what's inside them.
 
-**[Download for Mac](https://github.com/Thyfwx/Media-Organizer-Mac/releases/latest)** &nbsp;·&nbsp; [Privacy](#privacy) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Report a problem](https://github.com/Thyfwx/Media-Organizer-Mac/issues)
+**[Download for Mac](https://github.com/Thyfwx/Media-Organizer-Mac/releases/latest)** &nbsp;·&nbsp; [Privacy](#privacy) &nbsp;·&nbsp; [Will it run?](#will-it-run-on-my-mac) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Report a problem](https://github.com/Thyfwx/Media-Organizer-Mac/issues/new/choose)
 
 1.2.1 Alpha &nbsp;·&nbsp; macOS 26.4 or later &nbsp;·&nbsp; Free, MIT license
 
@@ -72,6 +72,21 @@ The AI Engine tab in Settings says what is sent for the engine you picked. Repor
 OpenAI, Anthropic, Google Gemini, Groq, OpenRouter, Mistral, xAI, DeepSeek, Together AI, Fireworks AI, Cerebras, Cohere, or any OpenAI compatible address.
 
 </details>
+
+## Will it run on my Mac?
+
+| | What you need |
+| --- | --- |
+| **Media Organizer** | A Mac with Apple silicon (an Apple chip, such as M1) on macOS 26.4 or later. Intel Macs aren't supported. |
+| **Apple Intelligence** (optional) | A Mac with M1 or later, or a MacBook Neo, with Apple Intelligence turned on. On macOS 27, it can use up to 8 GB of space, or up to 14 GB on a Mac with M3 or later and at least 12 GB of memory. |
+| **Ollama** or **LM Studio** (optional) | One of those apps and a model you've downloaded. Bigger models need more memory. |
+| **Cloud** (optional) | An internet connection and your own API key. The provider may charge you. |
+
+Apple's requirements are as of December 2026. Your Mac and Siri need to use the same supported language, and some features depend on your region. Check [Apple's current list](https://support.apple.com/en-us/121115).
+
+**What Apple Intelligence does here:** it reads the details the app found in a file and suggests a name and a category. Without it, the app still works and names files from keywords.
+
+**How heavy is it?** The model is part of macOS, so the app doesn't download one. It's used only while your files are being named, one file at a time. The first file can take longer while the model loads, and older Macs may be slower.
 
 ## What it reads
 

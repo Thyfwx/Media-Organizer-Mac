@@ -1,0 +1,48 @@
+name: Something isn't working
+description: A wrong name, an error, a crash, or anything that looks off
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please don't attach private files, and cover any names or API keys in screenshots.
+
+        For a security or privacy problem, [report it privately](https://github.com/Thyfwx/Media-Organizer-Mac/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Say what you did, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: You can find it in Settings.
+      placeholder: 1.2.1 Alpha
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Your Mac and macOS version
+      description: Apple menu, then About This Mac.
+      placeholder: MacBook Air M2, macOS 26.4
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Which engine were you using?
+      options:
+        - Apple Intelligence
+        - Ollama
+        - LM Studio
+        - Cloud
+        - Not sure
+  - type: input
+    id: files
+    attributes:
+      label: What kind of file was it?
+      placeholder: PDF, photo, video, song
